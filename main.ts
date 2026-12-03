@@ -34,4 +34,25 @@ for (const entry of readdirSync(OUT_DIR)) {
   rmSync(join(OUT_DIR, entry), { recursive: true, force: true });
 }
 
+// Runtime self-check: validate the label against the gate BEFORE writing.
+// Gate: 1-180 characters, a single line, at most 25 words (RULES.txt).
+const labelLength = LABEL.length;
+const labelLines = LABEL.split("\n").length;
+const labelWords = LABEL.split(/\s+/).filter((w) => w.length > 0).length;
+
+if (labelLength < 1 || labelLength > 180) {
+  console.error(
+    `Label failed gate: ${labelLength} characters (must be 1-180).`,
+  );
+  process.exit(1);
+}
+if (labelLines !== 1) {
+  console.error(`Label failed gate: ${labelLines} lines (must be 1).`);
+  process.exit(1);
+}
+if (labelWords > 25) {
+  console.error(`Label failed gate: ${labelWords} words (max 25).`);
+  process.exit(1);
+}
+
 writeFileSync(OUT_FILE, LABEL, "utf8");
